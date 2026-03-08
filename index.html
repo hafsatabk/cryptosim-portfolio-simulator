@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoSim - Virtual Crypto Portfolio Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --positive: #10b981;
+            --negative: #ef4444;
+        }
+        
+        * {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+        }
+        
+        .price-up {
+            animation: flashGreen 0.5s ease;
+        }
+        
+        .price-down {
+            animation: flashRed 0.5s ease;
+        }
+        
+        @keyframes flashGreen {
+            0%, 100% { background-color: transparent; }
+            50% { background-color: rgba(16, 185, 129, 0.15); }
+        }
+        
+        @keyframes flashRed {
+            0%, 100% { background-color: transparent; }
+            50% { background-color: rgba(239, 68, 68, 0.15); }
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+        }
+        
+        .btn-sell {
+            background: #64748b;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-sell:hover {
+            background: #475569;
+            transform: translateY(-1px);
+        }
+        
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .ticker-badge {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .portfolio-gradient {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl portfolio-gradient flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900">CryptoSim</h1>
+                        <p class="text-xs text-slate-500">Virtual Trading Simulator</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="text-right">
+                        <p class="text-xs text-slate-500 uppercase tracking-wide">Cash Balance</p>
+                        <p id="cashBalance" class="text-lg font-semibold text-slate-900 mono">$10,000.00</p>
+                    </div>
+                    <div class="h-10 w-px bg-slate-200"></div>
+                    <div class="text-right">
+                        <p class="text-xs text-slate-500 uppercase tracking-wide">Portfolio Value</p>
+                        <p id="portfolioValue" class="text-lg font-semibold text-slate-900 mono">$0.00</p>
+                    </div>
+                    <div class="h-10 w-px bg-slate-200"></div>
+                    <div class="text-right">
+                        <p class="text-xs text-slate-500 uppercase tracking-wide">Total Value</p>
+                        <p id="totalValue" class="text-lg font-semibold portfolio-gradient bg-clip-text text-transparent mono">$10,000.00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 space-y-6">
+                <div class="card p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-lg font-semibold text-slate-900">Live Market</h2>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                            <span class="text-sm text-slate-500">Prices update every 2s</span>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="text-left text-xs text-slate-500 uppercase tracking-wider">
+                                    <th class="pb-4 font-medium">Asset</th>
+                                    <th class="pb-4 font-medium text-right">Price</th>
+                                    <th class="pb-4 font-medium text-right">24h Change</th>
+                                    <th class="pb-4 font-medium text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="marketTable" class="divide-y divide-slate-100">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card p-6">
+                    <h2 class="text-lg font-semibold text-slate-900 mb-6">Transaction History</h2>
+                    <div id="transactionHistory" class="space-y-3 max-h-80 overflow-y-auto">
+                        <p class="text-slate-400 text-sm text-center py-8">No transactions yet. Start trading!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="card p-6 portfolio-gradient text-white">
+                    <h2 class="text-sm font-medium opacity-80 mb-1">Total Portfolio P&L</h2>
+                    <p id="totalPnL" class="text-3xl font-bold mono">$0.00</p>
+                    <p id="totalPnLPercent" class="text-sm opacity-80 mono mt-1">0.00%</p>
+                </div>
+
+                <div class="card p-6">
+                    <h2 class="text-lg font-semibold text-slate-900 mb-6">Your Holdings</h2>
+                    <div id="holdings" class="space-y-4">
+                        <p class="text-slate-400 text-sm text-center py-8">No holdings yet</p>
+                    </div>
+                </div>
+
+                <div class="card p-6">
+                    <h2 class="text-lg font-semibold text-slate-900 mb-4">Quick Trade</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-2">Select Asset</label>
+                            <select id="tradeAsset" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all bg-white">
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-600 mb-2">Amount (USD)</label>
+                            <input type="number" id="tradeAmount" placeholder="Enter amount" min="0" step="0.01" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all mono">
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="executeTrade('buy')" class="flex-1 btn-primary text-white font-semibold py-3 rounded-xl">
+                                Buy
+                            </button>
+                            <button onclick="executeTrade('sell')" class="flex-1 btn-sell text-white font-semibold py-3 rounded-xl">
+                                Sell
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="resetSimulation()" class="w-full py-3 rounded-xl border-2 border-dashed border-slate-300 text-slate-500 font-medium hover:border-slate-400 hover:text-slate-600 transition-all">
+                    Reset Simulation
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="card px-6 py-4 flex items-center gap-3 shadow-lg">
+            <span id="toastIcon" class="text-2xl"></span>
+            <span id="toastMessage" class="font-medium text-slate-700"></span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
